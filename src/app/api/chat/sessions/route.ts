@@ -4,6 +4,9 @@ import { getDb } from "@/lib/seed";
 import { getCurrentUser } from "@/lib/auth";
 import type { ChatSessionRecord } from "@/lib/types";
 
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
 export async function GET() {
   const db = getDb();
   const sessions = plainAll<ChatSessionRecord>(

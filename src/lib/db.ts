@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import { createRequire } from "node:module";
 import os from "node:os";
 import path from "node:path";
 
@@ -105,15 +106,27 @@ export function getRawDb(): SqliteDatabase {
   }
 
   const dbPath = path.join(getDataDir(), "sotay.db");
-  // Tránh bundler Next.js đóng gói built-in module node:sqlite
-  const nodeRequire = eval("require") as NodeRequire;
-  const sqlite = nodeRequire("node:sqlite") as {
-    DatabaseSync: new (filename: string) => SqliteDatabase;
-  };
+  // Tải built-in module node:sqlite an toàn cho cả ESM và CJS trên Serverless/Node
+  let sqlite: { DatabaseSync: new (filename: string) => SqliteDatabase };
+  try {
+    const req = createRequire(import.meta.url);
+    sqlite = req("node:sqlite") as {
+      DatabaseSync: new (filename: string) => SqliteDatabase;
+    };
+  } catch {
+    const nodeRequire = eval("require") as NodeRequire;
+    sqlite = nodeRequire("node:sqlite") as {
+      DatabaseSync: new (filename: string) => SqliteDatabase;
+    };
+  }
 
   const db = new sqlite.DatabaseSync(dbPath);
+  try {
+    db.exec("PRAGMA journal_mode = WAL;");
+  } catch {
+    // Một số filesystem tạm (/tmp) có thể không bật WAL
+  }
   db.exec(`
-    PRAGMA journal_mode = WAL;
     PRAGMA foreign_keys = ON;
 
     CREATE TABLE IF NOT EXISTS users (

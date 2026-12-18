@@ -8,6 +8,9 @@ import type {
   WorkflowGuidePayload,
 } from "@/lib/types";
 
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
 interface RawMessageRow {
   id: number;
   session_id: number;

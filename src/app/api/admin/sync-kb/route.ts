@@ -5,6 +5,10 @@ import { syncKnowledgeBaseFromDisk } from "@/lib/kb-importer";
 import { embedPendingChunks } from "@/lib/rag";
 import { getDb } from "@/lib/seed";
 
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+export const maxDuration = 30;
+
 export async function POST() {
   const auth = await requireAdmin();
   if (!auth.ok) {
